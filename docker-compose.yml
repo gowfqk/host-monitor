@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  host-monitor:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: host-monitor
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    volumes:
+      # 持久化 SQLite 数据库
+      - ./data:/app/data
+    environment:
+      - NODE_ENV=production
+      # 可选：自定义数据库目录（默认 /app/data）
+      # - DB_DIR=/app/data
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:5000"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  host-monitor-data:
+    name: host-monitor-data
+
+networks:
+  default:
+    name: host-monitor-network
